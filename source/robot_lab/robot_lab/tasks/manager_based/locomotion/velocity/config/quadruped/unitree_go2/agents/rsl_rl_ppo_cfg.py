@@ -56,3 +56,13 @@ class UnitreeGo2FlatNormalizedPPORunnerCfg(UnitreeGo2FlatPPORunnerCfg):
         super().__post_init__()
         self.actor.obs_normalization = True
         self.critic.obs_normalization = True
+
+
+@configclass
+class UnitreeGo2X5PosePPORunnerCfg(UnitreeGo2FlatNormalizedPPORunnerCfg):
+    """vel-pose-track v3: L1 PPO unchanged; longer budget (compare at 5000 and 8000)."""
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.max_iterations = 8000
+        self.experiment_name = "unitree_go2_x5_pose"

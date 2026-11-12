@@ -72,5 +72,33 @@ for child in ("L1", "L2", "L3"):
 for child in ("O1", "O2", "O3"):
     gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R10{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r10_env_cfg:UnitreeGo2R10{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
 
+# vel-pose-track v3: Go2 + ARX X5 body-pose locomotion on the L1 recipe (X1a/X1b/X1c).
+for experiment, cfg_name in (
+    ("Pose", "UnitreeGo2X5PoseEnvCfg"),
+    ("PoseNoArmObs", "UnitreeGo2X5PoseNoArmObsEnvCfg"),
+    ("PoseDefaultRef", "UnitreeGo2X5PoseDefaultRefEnvCfg"),
+):
+    gym.register(
+        id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2X5-{experiment}-v0",
+        entry_point="isaaclab.envs:ManagerBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.x5_pose_env_cfg:{cfg_name}",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2X5PosePPORunnerCfg",
+        },
+    )
+
+for child in ("X2a", "X2b", "X2c"):
+    gym.register(
+        id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2X5-Pose{child}-v0",
+        entry_point="isaaclab.envs:ManagerBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.x5_pose_env_cfg:UnitreeGo2X5Pose{child}EnvCfg",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2X5PosePPORunnerCfg",
+        },
+    )
+    gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R10{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r10_env_cfg:UnitreeGo2R10{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
+
 for child in ("B", "C"):
     gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R11{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r11_env_cfg:UnitreeGo2R11{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
