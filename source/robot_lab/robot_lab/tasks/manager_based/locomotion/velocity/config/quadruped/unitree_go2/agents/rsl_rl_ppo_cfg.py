@@ -46,3 +46,13 @@ class UnitreeGo2FlatPPORunnerCfg(UnitreeGo2RoughPPORunnerCfg):
 
         self.max_iterations = 5000
         self.experiment_name = "unitree_go2_flat"
+
+
+@configclass
+class UnitreeGo2FlatNormalizedPPORunnerCfg(UnitreeGo2FlatPPORunnerCfg):
+    """R5 keeps the original PPO recipe and normalizes both observation groups."""
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.actor.obs_normalization = True
+        self.critic.obs_normalization = True
