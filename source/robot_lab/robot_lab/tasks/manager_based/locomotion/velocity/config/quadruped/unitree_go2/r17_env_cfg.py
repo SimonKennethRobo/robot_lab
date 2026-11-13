@@ -26,3 +26,18 @@ class UnitreeGo2R17AEnvCfg(UnitreeGo2R14AEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         apply_eval_foot_contact(self)
+
+
+@configclass
+class UnitreeGo2R17BEnvCfg(UnitreeGo2R17AEnvCfg):
+    """B: R17A + ground sliding friction 1.0 -> .3.
+
+    Equal-priority pairs take the element-wise max friction, so with the ground at 1.0 the foot sliding
+    randomization (.3-1.6) is effectively 1.0-1.6 in training (F-038). Lowering the ground to .3 makes the
+    foot's randomized value the pair friction, which then covers the MuJoCo eval value (.4).
+    """
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.scene.terrain.physics_material.static_friction = 0.3
+        self.scene.terrain.physics_material.dynamic_friction = 0.3
