@@ -8,11 +8,11 @@ from .r14_env_cfg import UnitreeGo2R14AEnvCfg
 
 @configclass
 class UnitreeGo2R15AEnvCfg(UnitreeGo2R14AEnvCfg):
-    """A: yaw tracking variance .5 -> .125 (the 4x sharpening that the linear term got, .25 -> .0625)."""
+    """A: yaw tracking weight 1 -> 2, variance kept at .5 (X-004: sharpening the variance to .125 hurt lateral tracking on L1)."""
 
     def __post_init__(self):
         super().__post_init__()
-        self.rewards.track_ang_vel_z_exp.params["variance"] = 0.125
+        self.rewards.track_ang_vel_z_exp.weight = 2.0
 
 
 @configclass
