@@ -48,7 +48,7 @@ class SwingPeakTouchdownBonus(ManagerTermBase):
         self.lift[env_ids] = 0.0
         self.armed[env_ids] = False
 
-    def __call__(self, env, command_name, asset_cfg, sensor_cfg, target_lift=0.05, min_air_time=0.2):
+    def __call__(self, env, command_name, asset_cfg, sensor_cfg, target_lift=0.05, min_air_time=0.2, peaked=False):
         z = self.asset.data.body_link_pos_w.torch[:, self.foot_ids, 2]
         t = lambda x: x.torch if hasattr(x, "torch") else x  # noqa: E731
         first_air = t(self.sensor.compute_first_air(env.step_dt))[:, self.sensor_ids] > 0
@@ -57,6 +57,8 @@ class SwingPeakTouchdownBonus(ManagerTermBase):
         last_air = t(self.sensor.data.last_air_time)[:, self.sensor_ids]
         # touchdown: pay for the swing that just ended (only swings whose lift-off we observed)
         lift = ((self.peak - self.lift) / target_lift).clamp(0.0, 1.0)
+        if peaked:  # R19A (X-018 reopen): triangle peaked at target_lift; overshoot by target_lift or more pays 0
+            lift = (1.0 - ((self.peak - self.lift) / target_lift - 1.0).abs()).clamp(0.0, 1.0)
         pay = first_contact & self.armed & (last_air >= min_air_time)
         reward = (lift * pay).sum(1) * active(env, command_name)
         self.armed &= ~first_contact
