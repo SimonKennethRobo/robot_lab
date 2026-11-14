@@ -66,3 +66,12 @@ class UnitreeGo2X5PosePPORunnerCfg(UnitreeGo2FlatNormalizedPPORunnerCfg):
         super().__post_init__()
         self.max_iterations = 8000
         self.experiment_name = "unitree_go2_x5_pose"
+
+
+@configclass
+class UnitreeGo2LocoR19PPORunnerCfg(UnitreeGo2FlatNormalizedPPORunnerCfg):
+    """loco-r19: normalized PPO at the formal loco budget of 2500 updates (D-043)."""
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.max_iterations = 2500

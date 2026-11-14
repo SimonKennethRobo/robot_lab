@@ -40,3 +40,21 @@ class UnitreeGo2R19BEnvCfg(UnitreeGo2R17BEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         self.rewards.swing_peak_bonus = _bonus(0.25, 0.05, False)
+
+
+@configclass
+class UnitreeGo2LocoR19EnvCfg(UnitreeGo2R19AEnvCfg):
+    """Tagged loco recipe loco-r19 = R19A with its run.sh CLI overrides baked in (D-048: R19A accepted on video).
+
+    Trained as `--task ...-Go2-R19A-v0 physics=newton_mjwarp env.sim.physics.solver_cfg.{njmax=128, nconmax=64,
+    cone=elliptic, impratio=100} --num_envs 4096 --max_iterations 2500`; this task needs only --seed.
+    """
+
+    def __post_init__(self):
+        super().__post_init__()
+        solver = self.sim.physics.newton_mjwarp.solver_cfg
+        solver.njmax = 128
+        solver.nconmax = 64
+        solver.cone = "elliptic"
+        solver.impratio = 100
+        self.sim.physics.default = self.sim.physics.newton_mjwarp
