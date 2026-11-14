@@ -26,9 +26,15 @@ from .x5_kinematics import (
 )
 
 
-def ramp_intensity(env) -> float:
-    """Single linear ramp shared by arm speed and pose range, in PPO updates."""
+def ramp_intensity(env, kind: str = "arm") -> float:
+    """Linear ramp in PPO updates, shared by arm speed/range and pose range.
+
+    X6: ``x5_pose_ramp_updates`` (if set) gives the pose command its own ramp, e.g. 1 = full range at once
+    when resuming a policy already trained at full pose range.
+    """
     updates = getattr(env.cfg, "x5_ramp_updates", 0)
+    if kind == "pose" and getattr(env.cfg, "x5_pose_ramp_updates", None) is not None:
+        updates = env.cfg.x5_pose_ramp_updates
     if updates <= 0:
         return 1.0
     return min(1.0, env.common_step_counter / (env.cfg.x5_steps_per_update * updates))
@@ -68,7 +74,7 @@ class BodyPoseCommand(CommandTerm):
         low = torch.tensor([c.height_range[0], c.roll_range[0], c.pitch_range[0]], device=self.device)
         high = torch.tensor([c.height_range[1], c.roll_range[1], c.pitch_range[1]], device=self.device)
         sample = low + torch.rand(len(ids), 3, device=self.device) * (high - low)
-        pose = self.nominal + ramp_intensity(self._env) * (sample - self.nominal)
+        pose = self.nominal + ramp_intensity(self._env, "pose") * (sample - self.nominal)
         pose[torch.rand(len(ids), device=self.device) < c.nominal_pose_fraction] = self.nominal
         pose = make_feasible(pose, self.nominal, self.stance)
         self.pose[ids] = pose
@@ -131,7 +137,7 @@ class ArmLegAction(JointPositionAction):
 
     def process_actions(self, actions):
         super().process_actions(actions)
-        self.generator.step(0.0 if self.cfg.arm_hold else ramp_intensity(self._env))
+        self.generator.step(0.0 if self.cfg.arm_hold else min(ramp_intensity(self._env), self.cfg.arm_intensity_cap))
 
     def apply_actions(self):
         super().apply_actions()
@@ -166,6 +172,8 @@ class ArmLegActionCfg(JointPositionActionCfg):
     arm_ramp_target_range: bool = False
     """X5: the ramp intensity also scales the arm target range (from the reset pose), not only speed."""
     arm_hold: bool = False
+    arm_intensity_cap: float = 1.0
+    """X6: upper bound on the arm generator intensity (speed and, with arm_ramp_target_range, target range)."""
     """X5 diagnostic: generator intensity 0 always, so the arm holds its reset pose while the pose command ramps."""
 
 
