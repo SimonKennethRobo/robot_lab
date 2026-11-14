@@ -126,3 +126,5 @@ for child in ("A", "B", "C"):
     gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R24{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r24_env_cfg:UnitreeGo2R24{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
 for child in ("A", "B", "C"):
     gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R25{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r25_env_cfg:UnitreeGo2R25{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
+for child in ("A", "B"):
+    gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R26{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r26_env_cfg:UnitreeGo2R26{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
