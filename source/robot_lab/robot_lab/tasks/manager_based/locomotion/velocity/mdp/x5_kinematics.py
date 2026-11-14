@@ -120,7 +120,9 @@ class ArmTargetGenerator:
     """
 
     def __init__(self, lower, upper, max_vel, max_acc, dt, segment_s=(0.4, 2.5), full_speed_prob=0.5,
-                 hold_prob=0.15, min_speed=0.2):
+                 hold_prob=0.15, min_speed=0.2, range_ramp=False):
+        # range_ramp (X5): intensity also scales the target range, interpolating from the env's reset
+        # pose toward the uniform workspace sample (0 holds the reset pose, 1 is the full workspace).
         self.lower, self.upper, self.dt = lower, upper, dt
         self.max_vel = torch.as_tensor(max_vel, device=lower.device, dtype=lower.dtype)
         self.max_acc = torch.as_tensor(max_acc, device=lower.device, dtype=lower.dtype)
@@ -130,6 +132,8 @@ class ArmTargetGenerator:
         self.q = 0.5 * (lower + upper)
         self.v = torch.zeros_like(self.q)
         self.target = self.q.clone()
+        self.range_ramp = range_ramp
+        self.home = self.q.clone()
         self.speed = torch.ones(n, 1, device=lower.device)
         self.timer = torch.zeros(n, device=lower.device)
 
@@ -137,13 +141,17 @@ class ArmTargetGenerator:
         self.q[ids] = q.clamp(self.lower[ids], self.upper[ids])
         self.v[ids] = 0.0
         self.target[ids] = self.q[ids]
+        self.home[ids] = self.q[ids]
         self.timer[ids] = 0.0
 
-    def _resample(self, ids):
+    def _resample(self, ids, intensity: float = 1.0):
         n = len(ids)
         dev = self.q.device
         lo, hi = self.lower[ids], self.upper[ids]
         target = lo + torch.rand(n, lo.shape[1], device=dev) * (hi - lo)
+        if self.range_ramp:
+            home = self.home[ids]
+            target = home + min(max(intensity, 0.0), 1.0) * (target - home)
         hold = torch.rand(n, 1, device=dev) < self.hold_prob
         self.target[ids] = torch.where(hold, self.q[ids], target)
         full = torch.rand(n, 1, device=dev) < self.full_speed_prob
@@ -154,7 +162,7 @@ class ArmTargetGenerator:
         self.timer -= self.dt
         due = (self.timer <= 0).nonzero(as_tuple=False).flatten()
         if due.numel():
-            self._resample(due)
+            self._resample(due, intensity)
         v_lim = self.max_vel * self.speed * intensity
         a_lim = self.max_acc * max(intensity, 0.05)
         error = self.target - self.q

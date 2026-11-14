@@ -123,7 +123,7 @@ class ArmLegAction(JointPositionAction):
             [cfg.arm_max_velocity[n] for n in cfg.arm_joint_names],
             [cfg.arm_max_acceleration[n] for n in cfg.arm_joint_names],
             env.step_dt, segment_s=cfg.arm_segment_s, full_speed_prob=cfg.arm_full_speed_prob,
-            hold_prob=cfg.arm_hold_prob)
+            hold_prob=cfg.arm_hold_prob, range_ramp=cfg.arm_ramp_target_range)
         self.generator.reset(torch.arange(env.num_envs, device=self.device), robot.data.joint_pos.torch[:, self.arm_ids])
         # Gravity-compensation columns: num_base_dofs leading floating-base DoFs, then joints in order.
         self._arm_dof_cols = torch.as_tensor(self.arm_ids, device=self.device) + robot.num_base_dofs
@@ -131,7 +131,7 @@ class ArmLegAction(JointPositionAction):
 
     def process_actions(self, actions):
         super().process_actions(actions)
-        self.generator.step(ramp_intensity(self._env))
+        self.generator.step(0.0 if self.cfg.arm_hold else ramp_intensity(self._env))
 
     def apply_actions(self):
         super().apply_actions()
@@ -163,6 +163,10 @@ class ArmLegActionCfg(JointPositionActionCfg):
     arm_hold_prob: float = 0.15
     arm_velocity_feedforward: bool = True
     arm_gravity_compensation: bool = True
+    arm_ramp_target_range: bool = False
+    """X5: the ramp intensity also scales the arm target range (from the reset pose), not only speed."""
+    arm_hold: bool = False
+    """X5 diagnostic: generator intensity 0 always, so the arm holds its reset pose while the pose command ramps."""
 
 
 # ----- observations -----
