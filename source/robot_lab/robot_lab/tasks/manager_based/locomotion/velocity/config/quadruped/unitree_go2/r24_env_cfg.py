@@ -62,3 +62,33 @@ class UnitreeGo2R24CEnvCfg(UnitreeGo2R23AEnvCfg):
     def __post_init__(self):
         super().__post_init__()
         self.rewards.track_ang_vel_z_exp.params["variance"] = 0.25
+
+
+def swap_dc(cfg) -> None:
+    """Replace the leg actuators with DC motors (same PD gains and limits, torque-speed saturation)."""
+    pd = cfg.scene.robot.actuators["legs"]
+    cfg.scene.robot.actuators["legs"] = DCMotorCfg(
+        joint_names_expr=pd.joint_names_expr,
+        stiffness=pd.stiffness,
+        damping=pd.damping,
+        armature=pd.armature,
+        friction=pd.friction,
+        actuator_effort_limit=pd.actuator_effort_limit,
+        joint_effort_limit=pd.joint_effort_limit,
+        joint_velocity_limit=pd.joint_velocity_limit,
+        saturation_effort=dict(_SATURATION),
+        actuator_velocity_limit=dict(_NO_LOAD_SPEED),
+    )
+
+
+def add_reset_wrench(cfg) -> None:
+    """Original robot_lab reset external force/torque on the trunk."""
+    cfg.events.randomize_apply_external_force_torque = Event(
+        func=core.apply_external_force_torque,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names=[cfg.base_link_name]),
+            "force_range": (-10.0, 10.0),
+            "torque_range": (-10.0, 10.0),
+        },
+    )
