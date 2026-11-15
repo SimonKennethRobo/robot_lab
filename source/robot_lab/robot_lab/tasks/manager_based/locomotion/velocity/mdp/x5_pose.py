@@ -37,7 +37,10 @@ def ramp_intensity(env, kind: str = "arm") -> float:
         updates = env.cfg.x5_pose_ramp_updates
     if updates <= 0:
         return 1.0
-    return min(1.0, env.common_step_counter / (env.cfg.x5_steps_per_update * updates))
+    # X11 (default 0 = unchanged): start the ramp at this many PPO updates, so a resumed policy already trained at that
+    # intensity does not re-ramp from zero (the counter restarts at zero on every resume).
+    done = env.common_step_counter / env.cfg.x5_steps_per_update + getattr(env.cfg, "x5_ramp_start_updates", 0)
+    return min(1.0, done / updates)
 
 
 class BodyPoseCommand(CommandTerm):

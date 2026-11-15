@@ -37,6 +37,8 @@ class UnitreeGo2X5PoseEnvCfg(UnitreeGo2R9L1EnvCfg):
     """X6: separate pose-command ramp (None = use x5_ramp_updates)."""
     """Arm speed and pose range rise linearly from 0 to full over this many PPO updates (0 = off)."""
     x5_steps_per_update: int = 24
+    x5_ramp_start_updates: int = 0
+    """X11: the ramp starts at this many PPO updates (0 = from zero; set to cap x ramp updates to resume at the cap)."""
     x5_use_ik_reference: bool = True
     x5_policy_arm_obs: bool = True
 
