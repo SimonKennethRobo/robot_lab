@@ -175,3 +175,34 @@ class ArmTargetGenerator:
         self.v = (q - self.q) / self.dt
         self.q = q
         return self.q
+
+
+class SmoothedArmTargetGenerator(ArmTargetGenerator):
+    """X12 (D-077): the time-optimal generator (accelerations scaled by ``acc_scale``) followed by a critically damped
+    second-order filter (natural frequency ``omega`` rad/s). ``q`` and ``v`` are the filtered reference the arm drive
+    sees; the inner generator keeps its own state in ``q_raw``/``v_raw``. Acceleration is continuous and jerk bounded;
+    cost: a tracking lag of about 2/omega seconds."""
+
+    def __init__(self, lower, upper, max_vel, max_acc, dt, acc_scale: float = 0.5, omega: float = 12.0, **kw):
+        super().__init__(lower, upper, max_vel, [a * acc_scale for a in max_acc], dt, **kw)
+        self.omega = omega
+        self.q_raw, self.v_raw = self.q.clone(), self.v.clone()
+        self.q_f, self.v_f = self.q.clone(), torch.zeros_like(self.q)
+
+    def reset(self, ids, q):
+        super().reset(ids, q)  # sets self.q/v (filtered state tensors are replaced below)
+        self.q_raw[ids] = self.q[ids]
+        self.v_raw[ids] = 0.0
+        self.q_f[ids] = self.q[ids]
+        self.v_f[ids] = 0.0
+        self.q, self.v = self.q_f, self.v_f
+
+    def step(self, intensity: float) -> torch.Tensor:
+        self.q, self.v = self.q_raw, self.v_raw
+        raw = super().step(intensity)
+        self.q_raw, self.v_raw = self.q, self.v
+        acc = self.omega * self.omega * (raw - self.q_f) - 2 * self.omega * self.v_f
+        self.v_f = self.v_f + acc * self.dt
+        self.q_f = (self.q_f + self.v_f * self.dt).clamp(self.lower, self.upper)
+        self.q, self.v = self.q_f, self.v_f
+        return self.q

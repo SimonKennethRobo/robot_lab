@@ -20,6 +20,7 @@ from .x5_kinematics import (
     ARM_JOINT_NAMES,
     LEG_JOINT_NAMES,
     ArmTargetGenerator,
+    SmoothedArmTargetGenerator,
     make_feasible,
     nominal_stance,
     pose_reference,
@@ -127,12 +128,17 @@ class ArmLegAction(JointPositionAction):
         self.arm_ids = robot.find_joints(cfg.arm_joint_names, preserve_order=True)[0]
         lim = robot.data.joint_pos_limits.torch[:, self.arm_ids]
         margin = cfg.arm_limit_margin
-        self.generator = ArmTargetGenerator(
+        gen_cls = ArmTargetGenerator
+        gen_extra = {}
+        if cfg.arm_smooth_omega > 0.0:  # X12 (D-077): jerk-limited reference
+            gen_cls = SmoothedArmTargetGenerator
+            gen_extra = dict(acc_scale=cfg.arm_smooth_acc_scale, omega=cfg.arm_smooth_omega)
+        self.generator = gen_cls(
             lim[..., 0] + margin, lim[..., 1] - margin,
             [cfg.arm_max_velocity[n] for n in cfg.arm_joint_names],
             [cfg.arm_max_acceleration[n] for n in cfg.arm_joint_names],
             env.step_dt, segment_s=cfg.arm_segment_s, full_speed_prob=cfg.arm_full_speed_prob,
-            hold_prob=cfg.arm_hold_prob, range_ramp=cfg.arm_ramp_target_range)
+            hold_prob=cfg.arm_hold_prob, range_ramp=cfg.arm_ramp_target_range, **gen_extra)
         self.generator.reset(torch.arange(env.num_envs, device=self.device), robot.data.joint_pos.torch[:, self.arm_ids])
         # Gravity-compensation columns: num_base_dofs leading floating-base DoFs, then joints in order.
         self._arm_dof_cols = torch.as_tensor(self.arm_ids, device=self.device) + robot.num_base_dofs
@@ -174,6 +180,10 @@ class ArmLegActionCfg(JointPositionActionCfg):
     arm_gravity_compensation: bool = True
     arm_ramp_target_range: bool = False
     """X5: the ramp intensity also scales the arm target range (from the reset pose), not only speed."""
+    arm_smooth_omega: float = 0.0
+    """X12 (D-077): > 0 wraps the generator in a critically damped 2nd-order filter at this natural frequency (rad/s); 0 = original."""
+    arm_smooth_acc_scale: float = 0.5
+    """X12: scale on the inner generator's acceleration limits when the smoothing is on."""
     arm_hold: bool = False
     arm_intensity_cap: float = 1.0
     """X6: upper bound on the arm generator intensity (speed and, with arm_ramp_target_range, target range)."""
