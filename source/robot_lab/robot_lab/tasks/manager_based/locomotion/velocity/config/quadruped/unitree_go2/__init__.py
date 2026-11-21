@@ -144,3 +144,7 @@ for child in ("OT", "OA", "TCU", "RA", "RAC"):
 # R48 (experiments/GO2/20261120_r48_tcu_scratch_and_clip, D-114): OP/PG/DC/SCT/SAR on TCU; normalized runner as TCU
 for child in ("OP", "PG", "DC", "SCT", "SAR"):
     gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R48{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r48_env_cfg:UnitreeGo2R48{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
+
+# R49 (experiments/GO2/20261121_r49_scratch_speed, D-119/D-120): CLL/PG/AR/ALL on the R48 SCT base; normalized runner as TCU
+for child in ("CLL", "PG", "AR", "ALL"):
+    gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R49{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r49_env_cfg:UnitreeGo2R49{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
