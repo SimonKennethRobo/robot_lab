@@ -148,3 +148,8 @@ for child in ("OP", "PG", "DC", "SCT", "SAR"):
 # R49 (experiments/GO2/20261121_r49_scratch_speed, D-119/D-120): CLL/PG/AR/ALL on the R48 SCT base; normalized runner as TCU
 for child in ("CLL", "PG", "AR", "ALL"):
     gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2-R49{child}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.r49_env_cfg:UnitreeGo2R49{child}EnvCfg", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2FlatNormalizedPPORunnerCfg"})
+
+# X13 (experiments/GO2/20261122_x13_go2x5_rc2_base, D-126/D-127): RC-2 ingredients on the Go2-X5 recipe; X runner as every X task
+for task_name, cfg_name in (("PoseX2aNoTiltUp", "UnitreeGo2X5PoseX2aNoTiltUpEnvCfg"), ("PoseX2aNoTiltCT", "UnitreeGo2X5PoseX2aNoTiltCTEnvCfg"), ("PoseX2aNoTiltSP", "UnitreeGo2X5PoseX2aNoTiltSPEnvCfg"),
+                            ("PoseX2aNoTiltLV", "UnitreeGo2X5PoseX2aNoTiltLVEnvCfg"), ("PoseX2aNoTiltEW", "UnitreeGo2X5PoseX2aNoTiltEWEnvCfg"), ("PoseRC2", "UnitreeGo2X5PoseRC2EnvCfg")):
+    gym.register(id=f"RobotLab-Isaac-Velocity-Flat-Unitree-Go2X5-{task_name}-v0", entry_point="isaaclab.envs:ManagerBasedRLEnv", disable_env_checker=True, kwargs={"env_cfg_entry_point": f"{__name__}.x13_env_cfg:{cfg_name}", "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:UnitreeGo2X5PosePPORunnerCfg"})
